@@ -1,0 +1,81 @@
+ROWS=8
+COLS=8
+
+ADVENTURER=0,0
+EXIT=7,7
+LAMP=0,1
+KEY=2,3
+CHEST=5,5
+GRUE=7,0
+
+ROOM=0,0,true,false,true,true,false,Entrance Room
+ROOM=0,1,true,false,true,true,true,Lamp Room
+ROOM=0,2,false,false,true,true,true,Dark Hall 1
+ROOM=0,3,false,false,true,true,true,Dark Hall 2
+ROOM=0,4,false,false,true,true,true,Dark Hall 3
+ROOM=0,5,false,false,true,true,true,Dark Hall 4
+ROOM=0,6,false,false,true,true,true,Dark Hall 5
+ROOM=0,7,false,false,true,false,true,North East Corner
+
+ROOM=1,0,false,true,true,true,false,Lower Entrance
+ROOM=1,1,false,true,true,true,true,Old Stone Room
+ROOM=1,2,false,true,true,true,true,Silent Room
+ROOM=1,3,false,true,true,true,true,Cold Room
+ROOM=1,4,false,true,true,true,true,Empty Room
+ROOM=1,5,false,true,true,true,true,Long Hall
+ROOM=1,6,false,true,true,true,true,Broken Hall
+ROOM=1,7,false,true,true,false,true,East Wall Room
+
+ROOM=2,0,false,true,true,true,false,West Hall
+ROOM=2,1,false,true,true,true,true,Dusty Room
+ROOM=2,2,false,true,true,true,true,Spider Room
+ROOM=2,3,true,true,true,true,true,Key Room
+ROOM=2,4,false,true,true,true,true,Stone Hall
+ROOM=2,5,false,true,true,true,true,Narrow Room
+ROOM=2,6,false,true,true,true,true,Dark Passage
+ROOM=2,7,false,true,true,false,true,East Passage
+
+ROOM=3,0,false,true,true,true,false,Lower West Room
+ROOM=3,1,false,true,true,true,true,Quiet Room
+ROOM=3,2,false,true,true,true,true,Hidden Room
+ROOM=3,3,false,true,true,true,true,Center Hall
+ROOM=3,4,false,true,true,true,true,Old Library
+ROOM=3,5,false,true,true,true,true,Deep Hall
+ROOM=3,6,false,true,true,true,true,Deep Passage
+ROOM=3,7,false,true,true,false,true,Far East Room
+
+ROOM=4,0,false,true,true,true,false,West Deep Room
+ROOM=4,1,false,true,true,true,true,Rocky Room
+ROOM=4,2,false,true,true,true,true,Low Ceiling Room
+ROOM=4,3,false,true,true,true,true,Stone Chamber
+ROOM=4,4,false,true,true,true,true,Ancient Room
+ROOM=4,5,false,true,true,true,true,Chest Approach
+ROOM=4,6,false,true,true,true,true,Dark Corner
+ROOM=4,7,false,true,true,false,true,East Deep Room
+
+ROOM=5,0,false,true,true,true,false,Lower Dark Room
+ROOM=5,1,false,true,true,true,true,Old Storage
+ROOM=5,2,false,true,true,true,true,Abandoned Room
+ROOM=5,3,false,true,true,true,true,Long Stone Room
+ROOM=5,4,false,true,true,true,true,Treasure Hall
+ROOM=5,5,true,true,true,true,true,Chest Room
+ROOM=5,6,false,true,true,true,true,Escape Hall
+ROOM=5,7,false,true,true,false,true,Far Hall
+
+ROOM=6,0,false,true,true,true,false,Grue Approach
+ROOM=6,1,false,true,true,true,true,South Hall
+ROOM=6,2,false,true,true,true,true,South Room
+ROOM=6,3,false,true,true,true,true,South Center
+ROOM=6,4,false,true,true,true,true,South Passage
+ROOM=6,5,false,true,true,true,true,Escape Passage
+ROOM=6,6,false,true,true,true,true,Almost Exit
+ROOM=6,7,false,true,true,false,true,Exit Approach
+
+ROOM=7,0,false,true,false,true,false,Grue Starting Room
+ROOM=7,1,false,true,false,true,true,Bottom Hall
+ROOM=7,2,false,true,false,true,true,Bottom Room
+ROOM=7,3,false,true,false,true,true,Bottom Center
+ROOM=7,4,false,true,false,true,true,Bottom Passage
+ROOM=7,5,false,true,false,true,true,Final Hall
+ROOM=7,6,false,true,false,true,true,Final Passage
+ROOM=7,7,true,true,false,false,true,Dungeon Exit

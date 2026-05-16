@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace AdventureGame;
 
 public class AdventureGame
@@ -15,9 +17,19 @@ public class AdventureGame
 	private Room[,] dungeon;
 	private int aRow;
 	private int aCol;
+
+	private int exitRow;
+	private int exitCol;
+
+	private int grueRow;
+	private int grueCol;
+
 	private bool isChestOpen;
 	private bool hasPlayerQuit;
 	private bool isAdventureAlive;
+	private bool hasPlayerWon;
+	private bool isGrueChasing;
+
 	private string lastDirection;
 
 	public AdventureGame()
@@ -58,44 +70,13 @@ public class AdventureGame
 	{
 		adventurer = new Adventurer();
 
-		Room r1 = new Room();
-		r1.SetLit(true);
-		r1.SetDescription("Room 1");
-		r1.SetSouth(true);
-		r1.SetEast(true);
-		r1.SetLamp(true);
-		r1.SetKey(true);
-
-		Room r2 = new Room();
-		r2.SetDescription("Room 2");
-		r2.SetSouth(true);
-		r2.SetWest(true);
-
-		Room r3 = new Room();
-		r3.SetLit(true);
-		r3.SetDescription("Room 3");
-		r3.SetNorth(true);
-		r3.SetEast(true);
-		r3.SetChest(true);
-
-
-		Room r4 = new Room();
-		r4.SetDescription("Room 4");
-		r4.SetNorth(true);
-		r4.SetWest(true);
-
-		dungeon = new Room[,]
-		{
-			{ r1, r2 },
-			{ r3, r4 }
-		};
-
-		aRow = 1;
-		aCol = 0;
+		LoadDungeonFromFile("dungeon1.txt");
 
 		isChestOpen = false;
 		hasPlayerQuit = false;
 		isAdventureAlive = true;
+		hasPlayerWon = false;
+		isGrueChasing = false;
 
 		lastDirection = string.Empty;
 	}
@@ -103,6 +84,8 @@ public class AdventureGame
 	private void ShowGameStartScreen()
 	{
 		Console.WriteLine("Welcome to Adventure Game!");
+		Console.WriteLine("Find the key, open the chest, and escape through the dungeon exit.");
+		Console.WriteLine("After opening the chest, the Grue will start chasing you!");
 	}
 
 	private void ShowScene()
@@ -111,11 +94,23 @@ public class AdventureGame
 
 		if(adventurer.HasLamp() || r.IsLit())
 		{
+			Console.WriteLine();
 			Console.WriteLine(r.GetDescription());
+
+			if(aRow == exitRow && aCol == exitCol)
+			{
+				Console.WriteLine("You see the dungeon exit here.");
+			}
 		}
 		else
 		{
+			Console.WriteLine();
 			Console.WriteLine("This room is pitch black!");
+		}
+
+		if(isGrueChasing)
+		{
+			Console.WriteLine($"You hear the Grue moving nearby... Grue position: ({grueRow},{grueCol})");
 		}
 	}
 
@@ -184,7 +179,7 @@ public class AdventureGame
 		{
 			OpenChest(r);
 		}
-		else// if(input == QUIT)
+		else
 		{
 			Quit();
 		}
@@ -192,17 +187,47 @@ public class AdventureGame
 
 	private void UpdateGameState()
 	{
+		CheckGrueCollision();
 
+		if(!isAdventureAlive)
+		{
+			return;
+		}
+
+		if(isChestOpen && aRow == exitRow && aCol == exitCol)
+		{
+			hasPlayerWon = true;
+			return;
+		}
+
+		if(isGrueChasing)
+		{
+			MoveGrueTowardAdventurer();
+			CheckGrueCollision();
+		}
 	}
 
 	private bool IsGameOver()
 	{
-		return isChestOpen || hasPlayerQuit || !isAdventureAlive;
+		return hasPlayerWon || hasPlayerQuit || !isAdventureAlive;
 	}
 
 	private void ShowGameOverScreen()
 	{
-		Console.WriteLine("Game Over!");
+		Console.WriteLine();
+
+		if(hasPlayerWon)
+		{
+			Console.WriteLine("You escaped the dungeon with the treasure. You win!");
+		}
+		else if(hasPlayerQuit)
+		{
+			Console.WriteLine("You quit the game!");
+		}
+		else
+		{
+			Console.WriteLine("Game Over!");
+		}
 	}
 
 	private void GoNorth(Room r)
@@ -292,7 +317,9 @@ public class AdventureGame
 			if(adventurer.HasKey())
 			{
 				Console.WriteLine("You got the treasure!");
+				Console.WriteLine("The Grue heard the chest open and is now chasing you!");
 				isChestOpen = true;
+				isGrueChasing = true;
 			}
 			else
 			{
@@ -302,6 +329,158 @@ public class AdventureGame
 		else
 		{
 			Console.WriteLine("There is no chest in this room.");
+		}
+	}
+
+	private void LoadDungeonFromFile(string filePath)
+	{
+		string[] lines = File.ReadAllLines(filePath);
+
+		int rows = 0;
+		int cols = 0;
+
+		foreach(string rawLine in lines)
+		{
+			string line = rawLine.Trim();
+
+			if(line == string.Empty)
+			{
+				continue;
+			}
+
+			if(line.StartsWith("ROWS="))
+			{
+				rows = int.Parse(line.Substring("ROWS=".Length));
+			}
+			else if(line.StartsWith("COLS="))
+			{
+				cols = int.Parse(line.Substring("COLS=".Length));
+			}
+		}
+
+		dungeon = new Room[rows, cols];
+
+		for(int row = 0; row < rows; row++)
+		{
+			for(int col = 0; col < cols; col++)
+			{
+				dungeon[row, col] = new Room();
+				dungeon[row, col].SetDescription($"Room {row},{col}");
+			}
+		}
+
+		foreach(string rawLine in lines)
+		{
+			string line = rawLine.Trim();
+
+			if(line == string.Empty)
+			{
+				continue;
+			}
+
+			if(line.StartsWith("ADVENTURER="))
+			{
+				int[] position = ParsePosition(line.Substring("ADVENTURER=".Length));
+				aRow = position[0];
+				aCol = position[1];
+			}
+			else if(line.StartsWith("EXIT="))
+			{
+				int[] position = ParsePosition(line.Substring("EXIT=".Length));
+				exitRow = position[0];
+				exitCol = position[1];
+			}
+			else if(line.StartsWith("LAMP="))
+			{
+				int[] position = ParsePosition(line.Substring("LAMP=".Length));
+				dungeon[position[0], position[1]].SetLamp(true);
+			}
+			else if(line.StartsWith("KEY="))
+			{
+				int[] position = ParsePosition(line.Substring("KEY=".Length));
+				dungeon[position[0], position[1]].SetKey(true);
+			}
+			else if(line.StartsWith("CHEST="))
+			{
+				int[] position = ParsePosition(line.Substring("CHEST=".Length));
+				dungeon[position[0], position[1]].SetChest(true);
+			}
+			else if(line.StartsWith("GRUE="))
+			{
+				int[] position = ParsePosition(line.Substring("GRUE=".Length));
+				grueRow = position[0];
+				grueCol = position[1];
+			}
+			else if(line.StartsWith("ROOM="))
+			{
+				LoadRoom(line.Substring("ROOM=".Length));
+			}
+		}
+	}
+
+	private int[] ParsePosition(string text)
+	{
+		string[] parts = text.Split(',');
+
+		int row = int.Parse(parts[0]);
+		int col = int.Parse(parts[1]);
+
+		return new int[] { row, col };
+	}
+
+	private void LoadRoom(string text)
+	{
+		string[] parts = text.Split(',');
+
+		int row = int.Parse(parts[0]);
+		int col = int.Parse(parts[1]);
+
+		bool isLit = bool.Parse(parts[2]);
+		bool hasNorth = bool.Parse(parts[3]);
+		bool hasSouth = bool.Parse(parts[4]);
+		bool hasEast = bool.Parse(parts[5]);
+		bool hasWest = bool.Parse(parts[6]);
+
+		string description = parts[7];
+
+		Room room = dungeon[row, col];
+
+		room.SetLit(isLit);
+		room.SetNorth(hasNorth);
+		room.SetSouth(hasSouth);
+		room.SetEast(hasEast);
+		room.SetWest(hasWest);
+		room.SetDescription(description);
+	}
+
+	private void MoveGrueTowardAdventurer()
+	{
+		if(grueRow < aRow)
+		{
+			grueRow++;
+		}
+		else if(grueRow > aRow)
+		{
+			grueRow--;
+		}
+		else if(grueCol < aCol)
+		{
+			grueCol++;
+		}
+		else if(grueCol > aCol)
+		{
+			grueCol--;
+		}
+
+		Console.WriteLine($"The Grue moves to ({grueRow},{grueCol}).");
+	}
+
+	private void CheckGrueCollision()
+	{
+		if(aRow == grueRow && aCol == grueCol)
+		{
+			Console.WriteLine("The Grue caught you!");
+			isAdventureAlive = false;
 		}
 	}
 
